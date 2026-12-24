@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Research workspace data (contains target data, never commit)
+.bbr/
+bbr.workspace/
+secrets.json
+*.secrets.json
+
+# Generated reports and evidence
+reports/*.generated.*
+reports/**/evidence-*/
+evidence/
+
+# Build output
+dist/
+coverage/
+*.tsbuildinfo
+
+# Environment and credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+
+# Logs
+*.log
+logs/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Playwright artifacts
+playwright-report/
+test-results/

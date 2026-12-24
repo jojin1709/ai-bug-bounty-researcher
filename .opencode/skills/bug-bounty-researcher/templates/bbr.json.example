@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "program": {
+    "name": "Replace with the authorized program name",
+    "platform": "hackerone",
+    "policyUrl": "https://example.com/security-policy"
+  },
+  "scope": {
+    "include": ["https://app.example.com"],
+    "exclude": ["https://app.example.com/blog"],
+    "allowedMethods": ["GET", "POST", "PATCH", "PUT", "DELETE"],
+    "rateLimit": {
+      "requestsPerSecond": 2,
+      "maxConcurrent": 1,
+      "minDelayMs": 250
+    },
+    "maxRedirects": 3
+  },
+  "accounts": [
+    {
+      "id": "userA",
+      "label": "User A",
+      "role": "user",
+      "username": "a@example.test",
+      "secrets": { "tokenEnv": "BBR_USERA_TOKEN" }
+    },
+    {
+      "id": "userB",
+      "label": "User B",
+      "role": "user",
+      "username": "b@example.test",
+      "secrets": { "tokenEnv": "BBR_USERB_TOKEN" }
+    },
+    {
+      "id": "admin",
+      "label": "Admin",
+      "role": "admin",
+      "username": "admin@example.test",
+      "secrets": { "tokenEnv": "BBR_ADMIN_TOKEN" }
+    }
+  ],
+  "mode": "semi-autonomous",
+  "requireApprovalForMethods": ["DELETE", "PUT", "PATCH"],
+  "userAgent": "BBR/0.1 (authorized security research)",
+  "request": {
+    "timeoutMs": 30000,
+    "maxResponseBytes": 2000000
+  }
+}

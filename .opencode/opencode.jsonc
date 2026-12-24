@@ -1,0 +1,8 @@
+{
+  // Project-local OpenCode configuration for this repository.
+  // The bug-bounty skill is auto-discovered from .opencode/skills/.
+  // Agent definitions live in .opencode/agents/*.md (V2 Markdown format).
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "bbr-orchestrator",
+  "instructions": ["README.md"]
+}

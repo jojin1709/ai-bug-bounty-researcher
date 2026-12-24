@@ -1,0 +1,28 @@
+{
+  "name": "ai-bug-bounty-researcher",
+  "version": "0.1.0",
+  "description": "AI-powered bug bounty research skill and TypeScript engine for OpenCode",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "bbr": "./bin/bbr.js"
+  },
+  "scripts": {
+    "bbr": "node src/cli.ts",
+    "test": "node --test test",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\" \"examples/**/*.ts\" \"scripts/**/*.ts\" \"*.json\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\" \"examples/**/*.ts\" \"scripts/**/*.ts\" \"*.json\"",
+    "scan:secrets": "node scripts/scan-secrets.ts",
+    "demo": "node examples/mock-program/run-demo.ts",
+    "tools": "node src/cli.ts tools"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
+  }
+}
