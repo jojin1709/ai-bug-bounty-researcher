@@ -54,6 +54,17 @@ describe('web dashboard', () => {
         body: JSON.stringify({
           name: 'Test Program',
           baseUrl: 'http://127.0.0.1:51764',
+          platform: 'Intigriti',
+          description: 'Example program description for tests.',
+          assetsInScope: 'http://127.0.0.1:51764\nhttp://127.0.0.1:51764/api',
+          assetsOutOfScope: 'http://127.0.0.1:51764/out-of-scope',
+          maxRequestsPerSecond: 5,
+          userAgent: 'BBR-Test/1.0',
+          headerName: 'X-Test-Username',
+          headerValue: 'researcher-1',
+          rulesOfEngagement: 'Stay in scope. Max 5 requests/sec.',
+          bounties: 'Low $10 · High $500',
+          credentialsNote: 'Self-register a test account.',
           accounts: [
             {
               id: 'userA',
@@ -72,6 +83,10 @@ describe('web dashboard', () => {
       const configText = readFileSync(join(root, createdBody.program.id, 'bbr.json'), 'utf8');
       assert.match(configText, /BBR_USERA_TOKEN/);
       assert.ok(!configText.includes('SECRET_TOKEN_VALUE_123'));
+      assert.match(configText, /out-of-scope/);
+      assert.match(configText, /BBR-Test\/1\.0/);
+      assert.match(configText, /X-Test-Username/);
+      assert.match(configText, /"requestsPerSecond": 5/);
 
       const detail = await fetch(`${handle.url}/api/programs/${createdBody.program.id}`, {
         headers: { cookie },
@@ -79,9 +94,12 @@ describe('web dashboard', () => {
       assert.equal(detail.status, 200);
       const detailBody = (await detail.json()) as {
         program: { name: string };
+        brief: { description?: string; assetsInScope?: string[] } | null;
         inventory: { features: number; endpoints: number };
       };
       assert.equal(detailBody.program.name, 'Test Program');
+      assert.equal(detailBody.brief?.description, 'Example program description for tests.');
+      assert.equal(detailBody.brief?.assetsInScope?.length, 2);
       assert.equal(detailBody.inventory.features, 0);
 
       const run = await fetch(`${handle.url}/api/programs/${createdBody.program.id}/run`, {

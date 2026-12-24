@@ -118,6 +118,7 @@ function buildClient(ctx: CliContext, approveAll: boolean): SafeHttpClient {
     ...(ctx.config.request?.maxResponseBytes
       ? { maxResponseBytes: ctx.config.request.maxResponseBytes }
       : {}),
+    ...(ctx.config.request?.headers ? { defaultHeaders: ctx.config.request.headers } : {}),
     requireApprovalForMethods: ctx.config.requireApprovalForMethods,
     approvalGate: approveAll ? new AutoApproveGate() : new InteractiveApprovalGate(),
   });

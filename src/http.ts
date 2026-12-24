@@ -38,6 +38,8 @@ export interface SafeHttpClientOptions {
   scope: ScopeConfig;
   audit: AuditLog;
   userAgent?: string;
+  /** Headers sent on every request unless overridden per-request (e.g. program-required headers). */
+  defaultHeaders?: Record<string, string>;
   timeoutMs?: number;
   maxResponseBytes?: number;
   /** Methods that require explicit approval. Defaults to DELETE, PUT and PATCH. */
@@ -205,6 +207,7 @@ export class SafeHttpClient {
   readonly rateLimiter: RateLimiter;
   private readonly audit: AuditLog;
   private readonly userAgent: string;
+  private readonly defaultHeaders: Record<string, string>;
   private readonly timeoutMs: number;
   private readonly maxResponseBytes: number;
   private readonly approvalGate: ApprovalGate;
@@ -219,6 +222,7 @@ export class SafeHttpClient {
     );
     this.audit = options.audit;
     this.userAgent = options.userAgent ?? 'BBR/0.1 (authorized security research)';
+    this.defaultHeaders = options.defaultHeaders ?? {};
     this.timeoutMs = options.timeoutMs ?? 30_000;
     this.maxResponseBytes = options.maxResponseBytes ?? 2_000_000;
     this.approvalGate = options.approvalGate ?? new DenyGate();
@@ -280,6 +284,7 @@ export class SafeHttpClient {
 
     const headers: Record<string, string> = {
       'user-agent': this.userAgent,
+      ...this.defaultHeaders,
       ...(request.headers ?? {}),
     };
     if (request.accountId) {

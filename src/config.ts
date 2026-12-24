@@ -30,6 +30,8 @@ export interface ProgramConfig {
   request?: {
     timeoutMs?: number;
     maxResponseBytes?: number;
+    /** Extra headers sent on every engine request (e.g. a program-required username header). */
+    headers?: Record<string, string>;
   };
 }
 
@@ -224,6 +226,23 @@ export function validateConfig(value: unknown): ProgramConfig {
         throw new ConfigError('request.maxResponseBytes must be positive');
       }
       config.request.maxResponseBytes = value.request.maxResponseBytes;
+    }
+    if (value.request.headers !== undefined) {
+      if (!isRecord(value.request.headers)) {
+        throw new ConfigError('request.headers must be an object of header name to value');
+      }
+      const headers: Record<string, string> = {};
+      for (const [rawName, rawValue] of Object.entries(value.request.headers)) {
+        const name = rawName.trim();
+        if (!/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/.test(name)) {
+          throw new ConfigError(`request.headers contains an invalid header name: ${rawName}`);
+        }
+        if (typeof rawValue !== 'string' || /[\r\n]/.test(rawValue)) {
+          throw new ConfigError(`request.headers.${name} must be a single-line string`);
+        }
+        headers[name] = rawValue;
+      }
+      config.request.headers = headers;
     }
   }
   return config;

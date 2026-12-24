@@ -139,7 +139,8 @@ const CSS = `
   .card h2 { margin:0 0 .8rem; font-size:1.05rem; } .card h3 { margin:1rem 0 .5rem; font-size:.95rem; }
   .muted { color:var(--muted); font-size:.9rem; }
   label { display:block; font-size:.85rem; font-weight:600; margin:.7rem 0 .3rem; }
-  input, select { width:100%; padding:.6rem .75rem; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); color:var(--text); font:inherit; }
+  input, select, textarea { width:100%; padding:.6rem .75rem; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); color:var(--text); font:inherit; }
+  textarea { resize:vertical; }
   input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
   button { border:0; border-radius:999px; background:var(--accent); color:#fff; font:inherit; font-weight:600; padding:.6rem 1rem; cursor:pointer; margin:.35rem .35rem .35rem 0; }
   button:hover { background:var(--accent-hover); }
@@ -216,6 +217,10 @@ async function selectProgram(id){
   el('detail-empty').style.display='none'; el('detail').style.display='block';
   el('p-name').textContent=d.program.name;
   el('p-meta').textContent=d.program.baseUrl+' · mode '+d.program.mode+' · workspace '+d.program.id;
+  var bel=el('brief'); var bhtml='';
+  function bsec(title,val){ if(val){ var txt=Array.isArray(val)?val.join('\\n'):val; bhtml+='<h3>'+esc(title)+'</h3><p class="muted" style="white-space:pre-wrap">'+esc(txt)+'</p>'; } }
+  if(d.brief){ bsec('Description',d.brief.description); bsec('Assets in scope',d.brief.assetsInScope); bsec('Out of scope',d.brief.assetsOutOfScope); bsec('Rules of engagement',d.brief.rulesOfEngagement); bsec('Bounties',d.brief.bounties); bsec('Credentials',d.brief.credentialsNote); }
+  bel.innerHTML=bhtml; bel.style.display=bhtml?'block':'none';
   el('stat-features').textContent=d.inventory.features;
   el('stat-endpoints').textContent=d.inventory.endpoints;
   el('stat-scenarios').textContent=d.scenarios;
@@ -265,7 +270,10 @@ el('add-program').addEventListener('submit', async function(ev){
   ev.preventDefault();
   var fd=new FormData(ev.target);
   var payload={
-    name:fd.get('name'), baseUrl:fd.get('baseUrl'), policyUrl:fd.get('policyUrl'), mode:fd.get('mode'),
+    name:fd.get('name'), baseUrl:fd.get('baseUrl'), policyUrl:fd.get('policyUrl'), mode:fd.get('mode'), platform:fd.get('platform'),
+    description:fd.get('description'), assetsInScope:fd.get('assetsIn'), assetsOutOfScope:fd.get('assetsOut'),
+    maxRequestsPerSecond:fd.get('maxRps'), userAgent:fd.get('userAgent'), headerName:fd.get('headerName'), headerValue:fd.get('headerValue'),
+    rulesOfEngagement:fd.get('rules'), bounties:fd.get('bounties'), credentialsNote:fd.get('credentialsNote'),
     accounts:[
       {id:'userA',label:'User A',role:'user',username:fd.get('userAName'),token:fd.get('userAToken')},
       {id:'userB',label:'User B',role:'user',username:fd.get('userBName'),token:fd.get('userBToken')},
@@ -310,6 +318,17 @@ function dashboardPage(): string {
         <label for="baseUrl">Target / scope base URL</label><input id="baseUrl" name="baseUrl" placeholder="https://app.example.com" required>
         <label for="policyUrl">Policy URL (optional)</label><input id="policyUrl" name="policyUrl" placeholder="https://example.com/security">
         <label for="mode">Mode</label><select id="mode" name="mode"><option>semi-autonomous</option><option>discovery</option><option>security-testing</option><option>validation</option></select>
+        <label for="platform">Platform</label><select id="platform" name="platform"><option>Custom</option><option>Intigriti</option><option>HackerOne</option><option>Bugcrowd</option><option>YesWeHack</option></select>
+        <label for="description">Program description (paste from the program page)</label><textarea id="description" name="description" rows="3" placeholder="What the company does, what to test, worst-case scenarios…"></textarea>
+        <label for="assetsIn">Assets in scope (one URL/host per line)</label><textarea id="assetsIn" name="assetsIn" rows="4" placeholder="https://app.example.com/&#10;https://api.example.com"></textarea>
+        <label for="assetsOut">Out of scope (one per line)</label><textarea id="assetsOut" name="assetsOut" rows="3" placeholder="Everything not listed above, other subdomains, …"></textarea>
+        <label for="maxRps">Automated tooling limit (requests/sec, if the program states one)</label><input id="maxRps" name="maxRps" type="number" min="0.1" max="100" step="0.1" placeholder="2">
+        <label for="userAgent">Required user agent (if stated)</label><input id="userAgent" name="userAgent" placeholder="Leave blank for the default BBR user agent">
+        <label for="headerName">Required header name (if stated)</label><input id="headerName" name="headerName" placeholder="X-Program-Username">
+        <label for="headerValue">Required header value</label><input id="headerValue" name="headerValue" placeholder="your-researcher-name">
+        <label for="rules">Rules of engagement / safe harbour notes</label><textarea id="rules" name="rules" rows="3" placeholder="Rate limits, forbidden actions, disclosure rules…"></textarea>
+        <label for="bounties">Bounties (severity table, paste as text)</label><textarea id="bounties" name="bounties" rows="3" placeholder="Low $X · Medium $Y · High $Z · Critical $W"></textarea>
+        <label for="credentialsNote">How to get test credentials</label><input id="credentialsNote" name="credentialsNote" placeholder="Self-register with your program email, test accounts provided, …">
         <h3>Test accounts (tokens stay in memory only)</h3>
         <label>User A email</label><input name="userAName" placeholder="a@example.test">
         <label>User A token</label><input name="userAToken" type="password" autocomplete="off">
@@ -328,7 +347,7 @@ function dashboardPage(): string {
       <p class="muted">After creating a program, use the run buttons here. OpenCode agents execute the same engine actions (<span class="pill">scope check</span> <span class="pill">discover</span> <span class="pill">test</span> <span class="pill">validate</span> <span class="pill">report</span>) and results appear below.</p>
     </section>
     <section class="card" id="detail" style="display:none">
-      <h2 id="p-name"></h2><p class="muted" id="p-meta"></p>
+      <h2 id="p-name"></h2><p class="muted" id="p-meta"></p><div id="brief"></div>
       <div class="stats">
         <div class="stat"><b id="stat-features">0</b><span>features</span></div>
         <div class="stat"><b id="stat-endpoints">0</b><span>endpoints</span></div>
@@ -470,6 +489,7 @@ function programDetail(dir: string): Record<string, unknown> {
           source: endpoint.source,
         })),
     },
+    brief: readBrief(dir),
     scenarios: workspace.loadScenarios().length,
     findings: workspace.loadFindings(),
     reports,
@@ -477,9 +497,71 @@ function programDetail(dir: string): Record<string, unknown> {
   };
 }
 
+interface ProgramBrief {
+  description?: string;
+  assetsInScope?: string[];
+  assetsOutOfScope?: string[];
+  rulesOfEngagement?: string;
+  bounties?: string;
+  credentialsNote?: string;
+}
+
+function textField(input: Record<string, unknown>, key: string): string | undefined {
+  const value = input[key];
+  return typeof value === 'string' && value.trim() ? value.trim() : undefined;
+}
+
+function linesField(input: Record<string, unknown>, key: string): string[] {
+  const value = input[key];
+  if (Array.isArray(value)) {
+    return value
+      .filter((item): item is string => typeof item === 'string')
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+  }
+  if (typeof value !== 'string') return [];
+  return value
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+}
+
+function buildBrief(input: Record<string, unknown>): ProgramBrief | null {
+  const brief: ProgramBrief = {};
+  const description = textField(input, 'description');
+  if (description) brief.description = description;
+  const assetsInScope = linesField(input, 'assetsInScope');
+  if (assetsInScope.length > 0) brief.assetsInScope = assetsInScope;
+  const assetsOutOfScope = linesField(input, 'assetsOutOfScope');
+  if (assetsOutOfScope.length > 0) brief.assetsOutOfScope = assetsOutOfScope;
+  const rulesOfEngagement = textField(input, 'rulesOfEngagement');
+  if (rulesOfEngagement) brief.rulesOfEngagement = rulesOfEngagement;
+  const bounties = textField(input, 'bounties');
+  if (bounties) brief.bounties = bounties;
+  const credentialsNote = textField(input, 'credentialsNote');
+  if (credentialsNote) brief.credentialsNote = credentialsNote;
+  return Object.keys(brief).length > 0 ? brief : null;
+}
+
+function briefPath(dir: string): string {
+  return join(dir, '.bbr', 'program-brief.json');
+}
+
+function readBrief(dir: string): ProgramBrief | null {
+  const path = briefPath(dir);
+  if (!existsSync(path)) return null;
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'));
+    return isRecord(parsed) ? (parsed as ProgramBrief) : null;
+  } catch {
+    return null;
+  }
+}
+
 function buildConfig(input: Record<string, unknown>): {
   config: ProgramConfig;
   tokens: Record<string, string>;
+  brief: ProgramBrief | null;
 } {
   const name = typeof input.name === 'string' ? input.name.trim() : '';
   const baseUrlRaw = typeof input.baseUrl === 'string' ? input.baseUrl.trim() : '';
@@ -521,24 +603,53 @@ function buildConfig(input: Record<string, unknown>): {
     if (token) tokens[envName] = token;
   });
   const program: ProgramConfig['program'] = { name };
+  const platform = textField(input, 'platform');
+  if (platform) program.platform = platform;
   if (typeof input.policyUrl === 'string' && input.policyUrl.trim()) {
     program.policyUrl = input.policyUrl.trim();
   }
   const modeRaw = typeof input.mode === 'string' ? input.mode : 'semi-autonomous';
   const modes = ['discovery', 'security-testing', 'validation', 'semi-autonomous'];
-  const config = validateConfig({
+
+  const assetsInScope = linesField(input, 'assetsInScope');
+  const includeList = assetsInScope.length > 0 ? assetsInScope : [include];
+  const assetsOutOfScope = linesField(input, 'assetsOutOfScope');
+
+  const rpsRaw = input.maxRequestsPerSecond;
+  const rps =
+    typeof rpsRaw === 'number' || (typeof rpsRaw === 'string' && rpsRaw.trim())
+      ? Number(rpsRaw)
+      : Number.NaN;
+  const requestsPerSecond = Number.isFinite(rps) && rps > 0 ? Math.min(rps, 100) : 2;
+
+  const scope: ProgramConfig['scope'] = {
+    include: includeList,
+    rateLimit: {
+      requestsPerSecond,
+      maxConcurrent: 1,
+      minDelayMs: requestsPerSecond >= 1 ? 0 : 250,
+    },
+    maxRedirects: 3,
+  };
+  if (assetsOutOfScope.length > 0) scope.exclude = assetsOutOfScope;
+
+  const rawConfig: Record<string, unknown> = {
     version: 1,
     program,
-    scope: {
-      include: [include],
-      rateLimit: { requestsPerSecond: 2, maxConcurrent: 1, minDelayMs: 250 },
-      maxRedirects: 3,
-    },
+    scope,
     accounts,
     mode: modes.includes(modeRaw) ? modeRaw : 'semi-autonomous',
     requireApprovalForMethods: ['DELETE', 'PUT', 'PATCH'],
-  });
-  return { config, tokens };
+  };
+  const userAgent = textField(input, 'userAgent');
+  if (userAgent) rawConfig.userAgent = userAgent;
+  const headerName = textField(input, 'headerName');
+  const headerValue = textField(input, 'headerValue');
+  if (headerName && headerValue) {
+    rawConfig.request = { headers: { [headerName]: headerValue } };
+  }
+  const config = validateConfig(rawConfig);
+  return { config, tokens, brief: buildBrief(input) };
 }
 
 interface RunResult {
@@ -713,10 +824,14 @@ export async function startWebServer(options: WebServerOptions): Promise<WebServ
       }
       if (method === 'POST') {
         const input = await readJsonBody(req);
-        const { config, tokens } = buildConfig(input);
+        const { config, tokens, brief } = buildConfig(input);
         const dirName = `${slugify(config.program.name)}-${randomBytes(3).toString('hex')}`;
         const dir = join(rootDir, dirName);
         Workspace.init(dir, config);
+        if (brief) {
+          mkdirSync(join(dir, '.bbr'), { recursive: true });
+          writeFileSync(briefPath(dir), `${JSON.stringify(brief, null, 2)}\n`, 'utf8');
+        }
         if (Object.keys(tokens).length > 0) sessionTokens.set(dir, tokens);
         sendJson(res, 201, { program: summarizeProgram(dir) });
         return;
