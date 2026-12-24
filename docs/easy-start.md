@@ -35,7 +35,22 @@ npm run mock
 
 OpenCode will use the built-in `bbr` engine for active traffic, so scope, approvals, rate limits and redaction still apply.
 
-## Option 3 — Real authorized target (CLI)
+## Option 3 — Web dashboard (login + buttons, recommended)
+
+1. Start the dashboard and the local target (two terminals):
+
+   ```bash
+   npm run mock   # terminal 1: demo target app — note its printed port
+   npm run web    # terminal 2: dashboard at http://127.0.0.1:4173
+   ```
+
+2. Open `http://127.0.0.1:4173` and sign in with the local demo login: **`admin` / `admin123`**.
+3. In **Add program details**, enter the program name, target URL (for the demo, the `http://127.0.0.1:<port>` printed by `npm run mock`), and your test-account tokens.
+4. Click the run buttons in order: **Scope check → Browser discovery → Register resources → Generate scenarios → Run tests**, then **Validate** and **Report MD** on a finding. Inventory, findings, reports, and audit results appear on the same page.
+
+Tokens entered here are kept only in the local server’s memory for the session and are never written to `bbr.json`. The dashboard binds to `127.0.0.1` only — it is a local operator view, not a hosted login system.
+
+## Option 4 — Real authorized target (CLI)
 
 ```bash
 # 1) create your workspace once

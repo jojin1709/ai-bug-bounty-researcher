@@ -43,6 +43,7 @@ import { ScopeGuard, ScopeViolationError } from './scope.ts';
 import { accountContexts, runScenarios } from './testing.ts';
 import type { TestDependencies } from './testing.ts';
 import { detectTools, formatToolTable } from './tools.ts';
+import { startWebServer } from './web.ts';
 import { validateFinding } from './validation.ts';
 import { Workspace } from './workspace.ts';
 
@@ -1038,6 +1039,35 @@ async function cmdTools(_args: string[], json: boolean): Promise<number> {
   return 0;
 }
 
+async function cmdWeb(args: string[]): Promise<number> {
+  const { values } = parseArgs({
+    args,
+    options: { port: { type: 'string' }, host: { type: 'string' } },
+  });
+  const port = values.port ? Number(values.port) : 4173;
+  if (!Number.isInteger(port) || port < 0 || port > 65535) {
+    throw new Error('--port must be an integer between 0 and 65535');
+  }
+  const handle = await startWebServer({
+    rootDir: join(process.cwd(), '.web-workspaces'),
+    host: values.host ?? '127.0.0.1',
+    port,
+  });
+  console.log(`Bug bounty web dashboard: ${handle.url}`);
+  console.log(
+    'Local demo login: admin / admin123 (override with BBR_WEB_USER and BBR_WEB_PASSWORD)',
+  );
+  console.log('Press Ctrl+C to stop.');
+  await new Promise<void>((resolvePromise) => {
+    const shutdown = (): void => {
+      void handle.close().then(() => resolvePromise());
+    };
+    process.once('SIGINT', shutdown);
+    process.once('SIGTERM', shutdown);
+  });
+  return 0;
+}
+
 async function cmdAudit(args: string[], workspaceDir: string, json: boolean): Promise<number> {
   const [sub, ...rest] = args;
   if ((sub ?? 'tail') !== 'tail') throw new Error(`Unknown audit subcommand: ${sub}`);
@@ -1099,6 +1129,7 @@ Commands:
   validate <finding-id>      Reproduce and score a finding
   report <finding-id>        Generate md | html | json report
   tools                      Detect optional external tools
+  web [--port 4173]          Start the local web dashboard (login + program UI)
   audit tail                 Show recent audit events
   db export                  Export workspace to SQLite (or JSONL fallback)
   version                    Print the version
@@ -1138,6 +1169,8 @@ export async function main(argv: string[]): Promise<number> {
         return await cmdReport(args, workspaceDir, json);
       case 'tools':
         return await cmdTools(args, json);
+      case 'web':
+        return await cmdWeb(args);
       case 'audit':
         return await cmdAudit(args, workspaceDir, json);
       case 'db':

@@ -56,6 +56,8 @@ Or open this folder in **OpenCode** and prompt:
 @bug-bounty-researcher Help me run discovery for my authorized workspace
 ```
 
+Prefer a web view? Run `npm run web`, open `http://127.0.0.1:4173`, sign in with local demo login `admin` / `admin123`, add your program details, and run the agents from the dashboard — results appear on the same page.
+
 Full beginner guide: **[docs/easy-start.md](docs/easy-start.md)**.
 
 ### Clone and run manually
@@ -125,6 +127,7 @@ bbr report FD-xxxx --format md --workspace ~/my-research
 | `bbr test run [--scenario <id>] [--approve]` | Run controlled tests; sensitive methods need approval |
 | `bbr validate <finding-id>` | Reproduce a finding and verify evidence integrity |
 | `bbr report <finding-id> [--format md\|html\|json]` | Generate a professional report |
+| `bbr web [--port 4173]` | Start local web dashboard (login → add program → run agents → view results) |
 | `bbr tools` | Detect optional external tools (Playwright, Burp, nuclei, ZAP, …) |
 | `bbr audit tail` | Inspect the redacted audit log |
 | `bbr db export` | Export workspace to SQLite (JSONL fallback) |

@@ -19,3 +19,4 @@ export * from './reporting.ts';
 export * from './tools.ts';
 export * from './workspace.ts';
 export * from './database.ts';
+export * from './web.ts';

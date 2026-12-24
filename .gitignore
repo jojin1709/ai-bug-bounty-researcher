@@ -3,6 +3,7 @@ node_modules/
 
 # Research workspace data (contains target data, never commit)
 .bbr/
+.web-workspaces/
 bbr.workspace/
 secrets.json
 *.secrets.json
