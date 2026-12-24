@@ -16,6 +16,8 @@ Automated scanners spray payloads. Real bug bounty research is different: you le
 
 ## Quick start
 
+**Easiest way:** see [docs/easy-start.md](docs/easy-start.md). On Windows, double-click `run-demo.bat`; on Linux/macOS run `./run-demo.sh`. Or open this folder in OpenCode and prompt `@bug-bounty-researcher`.
+
 Requirements: Node.js >= 22.18 and OpenCode v2. (No Python or Rust required for the core engine.)
 
 ```bash
