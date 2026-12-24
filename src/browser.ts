@@ -83,7 +83,7 @@ export async function exploreWithBrowser(
   const moduleName = 'playwright';
   const playwright = (await import(moduleName)) as unknown as {
     chromium: {
-      launch(options: { headless: boolean }): Promise<{
+      launch(options: { headless: boolean; channel?: string }): Promise<{
         newPage(): Promise<{
           on(
             event: 'request',
@@ -99,7 +99,19 @@ export async function exploreWithBrowser(
     };
   };
 
-  const browser = await playwright.chromium.launch({ headless: true });
+  let browser: Awaited<ReturnType<typeof playwright.chromium.launch>>;
+  try {
+    browser = await playwright.chromium.launch({ headless: true });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (!/Executable doesn't exist/.test(message)) {
+      throw error;
+    }
+    // Newer Playwright launches the separate headless shell by default.
+    // When only full Chromium was installed (`playwright install chromium`),
+    // fall back to it in headless mode instead of failing discovery.
+    browser = await playwright.chromium.launch({ headless: true, channel: 'chromium' });
+  }
   const pages: BrowserPage[] = [];
   const networkRequests: BrowserNetworkRequest[] = [];
   try {
