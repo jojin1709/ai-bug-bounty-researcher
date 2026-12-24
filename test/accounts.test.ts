@@ -82,6 +82,9 @@ describe('account management', () => {
     try {
       const path = join(dir, 'secrets.json');
       writeFileSync(path, '[1,2]', 'utf8');
+      if (process.platform !== 'win32') {
+        chmodSync(path, 0o600);
+      }
       assert.throws(() => loadSecretsFile(path), /JSON object/);
       writeFileSync(path, JSON.stringify({ A: 1 }), 'utf8');
       assert.throws(() => loadSecretsFile(path), /must be a string/);
