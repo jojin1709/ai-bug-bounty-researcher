@@ -1,0 +1,3 @@
+# Normalize line endings to LF on every platform so Prettier checks are
+# identical on Windows, Linux, and macOS checkouts.
+* text=auto eol=lf
