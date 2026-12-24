@@ -31,6 +31,17 @@ A research workspace is a directory containing:
 
 Account profiles in `bbr.json` reference **environment variable names only** (`tokenEnv`, `passwordEnv`, `cookieEnv`). Put real values in environment variables or in `.bbr/secrets.json` on the researcher's machine. Never commit `.bbr/`, `secrets.json`, or generated evidence.
 
+## Program intake — busy-user path (pasted program page)
+
+If the researcher pastes a whole program page (description, bounties, rules of engagement, in-scope/out-of-scope assets, credential instructions) into OpenCode instead of filling forms, do the intake for them:
+
+1. Extract fields into a small **details JSON file with no token values**: `name`, `platform` (Intigriti/HackerOne/Bugcrowd/YesWeHack/Custom), `policyUrl`, `description`, `baseUrl` (primary in-scope URL), `assetsInScope` (one URL/host per line), `assetsOutOfScope` (one per line), `maxRequestsPerSecond` (only if the page states a limit), `userAgent` (only if stated/required), `headerName` + `headerValue` (only if the page requires a header), `rulesOfEngagement`, `bounties`, `credentialsNote`, `mode`, and `accounts` with `tokenEnv` **names** only (e.g. `BBR_USERA_TOKEN`).
+2. Create the workspace deterministically: `node src/cli.ts program create <workspace-dir> --file details.json`. This validates scope, writes `bbr.json`, and saves the brief to `.bbr/program-brief.json`. Never put token values in the details file — `program create` rejects them.
+3. Show the extracted summary back to the researcher (platform, in-scope assets, exclusions, rate limit, required UA/header) and ask them to confirm anything ambiguous before discovery/testing. Ambiguous scope is never guessed wider.
+4. Tell the researcher to set token env vars, then verify with `accounts list --check` and `scope check` before any active step.
+
+The web dashboard (`bbr web`) does the same intake through its form; OpenCode intake is the same fields without typing each box.
+
 ## Operating modes
 
 - **Discovery**: scope verification, application/endpoint discovery, feature inventory, workflow mapping, testing plan.

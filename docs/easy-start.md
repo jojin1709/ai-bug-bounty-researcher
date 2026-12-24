@@ -35,6 +35,8 @@ npm run mock
 
 OpenCode will use the built-in `bbr` engine for active traffic, so scope, approvals, rate limits and redaction still apply.
 
+**Too busy to type forms?** Paste the whole program page (description, assets, rules, bounty table) into OpenCode and say “create the workspace from this”. The agent extracts the details and runs `bbr program create <dir> --file details.json` for you — you only confirm the extracted scope and set your token env vars. No token values ever go into the details file.
+
 ## Option 3 — Web dashboard (login + buttons, recommended)
 
 1. Start the dashboard and the local target (two terminals):

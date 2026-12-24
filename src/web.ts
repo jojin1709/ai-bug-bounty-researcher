@@ -497,7 +497,7 @@ function programDetail(dir: string): Record<string, unknown> {
   };
 }
 
-interface ProgramBrief {
+export interface ProgramBrief {
   description?: string;
   assetsInScope?: string[];
   assetsOutOfScope?: string[];
@@ -526,7 +526,7 @@ function linesField(input: Record<string, unknown>, key: string): string[] {
     .filter((line) => line.length > 0);
 }
 
-function buildBrief(input: Record<string, unknown>): ProgramBrief | null {
+export function buildBrief(input: Record<string, unknown>): ProgramBrief | null {
   const brief: ProgramBrief = {};
   const description = textField(input, 'description');
   if (description) brief.description = description;
@@ -558,7 +558,7 @@ function readBrief(dir: string): ProgramBrief | null {
   }
 }
 
-function buildConfig(input: Record<string, unknown>): {
+export function buildConfig(input: Record<string, unknown>): {
   config: ProgramConfig;
   tokens: Record<string, string>;
   brief: ProgramBrief | null;
@@ -591,8 +591,10 @@ function buildConfig(input: Record<string, unknown>): {
     const role =
       typeof raw.role === 'string' && raw.role ? raw.role : id === 'admin' ? 'admin' : 'user';
     const label = typeof raw.label === 'string' && raw.label ? raw.label : id;
-    if (!username && !token) return;
-    const envName = envById[id] ?? `BBR_${id.toUpperCase()}_TOKEN`;
+    const tokenEnvRaw =
+      typeof raw.tokenEnv === 'string' && raw.tokenEnv.trim() ? raw.tokenEnv.trim() : undefined;
+    if (!username && !token && !tokenEnvRaw) return;
+    const envName = tokenEnvRaw ?? envById[id] ?? `BBR_${id.toUpperCase()}_TOKEN`;
     accounts.push({
       id,
       label,

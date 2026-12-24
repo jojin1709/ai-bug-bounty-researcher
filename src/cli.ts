@@ -43,7 +43,7 @@ import { ScopeGuard, ScopeViolationError } from './scope.ts';
 import { accountContexts, runScenarios } from './testing.ts';
 import type { TestDependencies } from './testing.ts';
 import { detectTools, formatToolTable } from './tools.ts';
-import { startWebServer } from './web.ts';
+import { buildConfig, startWebServer } from './web.ts';
 import { validateFinding } from './validation.ts';
 import { Workspace } from './workspace.ts';
 
@@ -222,6 +222,85 @@ async function cmdInit(args: string[], workspaceDir: string, json: boolean): Pro
     json,
     `Initialized workspace at ${workspace.root}\n  Config:  ${workspace.configPath}\n  Data:    ${workspace.dataDir}\n  Reports: ${workspace.reportsDir}\n\nNext:\n  1. Edit bbr.json: authorized scope and test-account environment variable names.\n  2. Export account secrets (BBR_* env vars or .bbr/secrets.json, never committed).\n  3. Run "bbr tools" to see optional integrations.\n  4. Run "bbr discover ..." to map the application.`,
     { root: workspace.root, config: workspace.configPath },
+  );
+  return 0;
+}
+
+async function cmdProgram(args: string[], json: boolean): Promise<number> {
+  const [sub, ...rest] = args;
+  if ((sub ?? 'create') !== 'create') {
+    throw new Error('Usage: bbr program create <workspace-dir> --file details.json [--force]');
+  }
+  const { values, positionals } = parseArgs({
+    args: rest,
+    options: { file: { type: 'string' }, force: { type: 'boolean' } },
+    allowPositionals: true,
+  });
+  const target = positionals[0] ? resolve(positionals[0]) : null;
+  if (!target) {
+    throw new Error('Usage: bbr program create <workspace-dir> --file details.json [--force]');
+  }
+  if (!values.file) {
+    throw new Error('--file is required (program details JSON, no token values)');
+  }
+  const detailsPath = resolve(values.file);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(detailsPath, 'utf8'));
+  } catch (error) {
+    throw new Error(
+      `Program details file is not valid JSON: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    throw new Error('Program details file must contain a JSON object');
+  }
+  const details = parsed as Record<string, unknown>;
+  const rawAccounts = Array.isArray(details.accounts) ? details.accounts : [];
+  for (const raw of rawAccounts) {
+    if (
+      typeof raw === 'object' &&
+      raw !== null &&
+      'token' in raw &&
+      typeof (raw as { token?: unknown }).token === 'string' &&
+      ((raw as { token: string }).token as string).length > 0
+    ) {
+      throw new Error(
+        'Program details must not contain token values. Set BBR_USERA_TOKEN / BBR_USERB_TOKEN / BBR_ADMIN_TOKEN in your environment and reference them with tokenEnv instead.',
+      );
+    }
+  }
+  const { config, brief } = buildConfig(details);
+  // Validate that every scope entry parses as an authorized surface before writing anything.
+  new ScopeGuard(config.scope);
+  const workspace = Workspace.init(target, config, values.force ?? false);
+  if (brief) {
+    mkdirSync(workspace.dataDir, { recursive: true });
+    writeFileSync(
+      join(workspace.dataDir, 'program-brief.json'),
+      `${JSON.stringify(brief, null, 2)}\n`,
+      'utf8',
+    );
+  }
+  const headerNames = Object.keys(config.request?.headers ?? {});
+  emit(
+    json,
+    [
+      `Created program workspace: ${workspace.root}`,
+      `  Program: ${config.program.name}${config.program.platform ? ` (${config.program.platform})` : ''}`,
+      `  Scope in: ${config.scope.include.join(', ')}`,
+      `  Scope out: ${(config.scope.exclude ?? []).join(', ') || '(none)'}`,
+      `  Rate: ${config.scope.rateLimit?.requestsPerSecond ?? 2} req/s${config.userAgent ? ` · User-Agent: ${config.userAgent}` : ''}${headerNames.length > 0 ? ` · Headers: ${headerNames.join(', ')}` : ''}`,
+      brief
+        ? '  Program brief saved to .bbr/program-brief.json'
+        : '  Program brief: (no description/rules fields supplied)',
+      '',
+      'Next:',
+      '  1. Set account token env vars (BBR_USERA_TOKEN, BBR_USERB_TOKEN, BBR_ADMIN_TOKEN).',
+      '  2. Run "bbr accounts list --check" and "bbr scope check <first in-scope URL>".',
+      '  3. Run discovery, then tests, from OpenCode or the CLI.',
+    ].join('\n'),
+    { root: workspace.root, config: workspace.configPath, brief },
   );
   return 0;
 }
@@ -1120,6 +1199,7 @@ Usage: bbr <command> [options] [--workspace <dir>] [--json]
 
 Commands:
   init [dir]                 Create a research workspace (bbr.json + .bbr/)
+  program create <dir>       Create workspace from program details JSON (--file)
   scope check <url>          Check a URL against the authorized scope
   discover <sub>             html | js | robots | sitemap | openapi | har | crawl | browser
   inventory <sub>            list | stats | export | import
@@ -1150,6 +1230,8 @@ export async function main(argv: string[]): Promise<number> {
     switch (command) {
       case 'init':
         return await cmdInit(args, workspaceDir, json);
+      case 'program':
+        return await cmdProgram(args, json);
       case 'scope':
         return await cmdScope(args, workspaceDir, json);
       case 'discover':

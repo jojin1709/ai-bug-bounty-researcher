@@ -118,6 +118,7 @@ bbr report FD-xxxx --format md --workspace ~/my-research
 | Command | What it does |
 | --- | --- |
 | `bbr init [dir]` | Create a research workspace (`bbr.json` + gitignored `.bbr/`) |
+| `bbr program create <dir> --file details.json` | Create/export a workspace from pasted program details (used by OpenCode intake) |
 | `bbr scope check <url>` | Verify a URL/method against authorized scope |
 | `bbr discover openapi\|har\|robots\|sitemap\|html\|js\|crawl\|browser` | Discover endpoints/features from specs, captures, pages, or a bounded crawl |
 | `bbr inventory list\|stats\|export\|import` | Review and exchange the feature/endpoint inventory (JSON/CSV) |
