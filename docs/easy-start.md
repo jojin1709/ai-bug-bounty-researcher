@@ -1,0 +1,73 @@
+# Easiest way to use this project
+
+You do not need to learn every command first. Pick the easiest path for you:
+
+## Option 1 — Just try it (60 seconds, no target needed)
+
+- **Windows:** double-click `run-demo.bat` in the repository folder.
+- **Linux/macOS:** run `./run-demo.sh`
+- **Any OS:**
+
+  ```bash
+  npm install
+  npm run demo
+  ```
+
+This runs the built-in local mock program only (`127.0.0.1`). It shows the full flow: discovery → inventory → IDOR/BFLA tests → validation → redacted report. Nothing leaves your machine.
+
+## Option 2 — Use it inside OpenCode (recommended for real research)
+
+1. Install Node.js 22+ and OpenCode v2.
+2. Clone this repo and open the **folder** in OpenCode.
+3. The skill and agents load automatically. The default agent for this folder is `bbr-orchestrator`.
+4. Type a simple prompt, for example:
+
+   ```text
+   @bug-bounty-researcher Help me run discovery for my authorized workspace at C:\my-research
+   ```
+
+OpenCode will use the built-in `bbr` engine for active traffic, so scope, approvals, rate limits and redaction still apply.
+
+## Option 3 — Real authorized target (CLI)
+
+```bash
+# 1) create your workspace once
+node src/cli.ts init ~/my-research --name "Authorized Program"
+#    then edit ~/my-research/bbr.json:
+#    - scope.include / scope.exclude = exactly what the program authorizes
+#    - accounts = your test-account env var names (BBR_USERA_TOKEN, etc.)
+
+# 2) set your test-account tokens in this shell session (never commit them)
+export BBR_USERA_TOKEN="..."
+export BBR_USERB_TOKEN="..."
+export BBR_ADMIN_TOKEN="..."
+
+# 3) verify, discover, test, validate, report
+node src/cli.ts scope check https://target.example --workspace ~/my-research
+node src/cli.ts discover openapi --file openapi.json --base https://target.example --workspace ~/my-research
+node src/cli.ts inventory list --workspace ~/my-research
+node src/cli.ts resources scan --account userA --endpoint https://target.example/api/notes --workspace ~/my-research
+node src/cli.ts scenarios generate --workspace ~/my-research
+node src/cli.ts test run --workspace ~/my-research
+node src/cli.ts validate FD-xxxx --workspace ~/my-research
+node src/cli.ts report FD-xxxx --format md --workspace ~/my-research
+```
+
+Windows PowerShell: use `$env:BBR_USERA_TOKEN="..."` instead of `export ...`, and replace `node src/cli.ts` with `bbr` after running `npm link` once in the repo.
+
+## Which commands do I actually need?
+
+For 90% of runs, people only need these:
+
+| Want | Command |
+| --- | --- |
+| Try everything safely | `npm run demo` |
+| Check scope | `bbr scope check <url>` |
+| Find endpoints/features | `bbr discover ...` then `bbr inventory list` |
+| Register my test objects | `bbr resources scan ...` |
+| Generate test ideas | `bbr scenarios generate` |
+| Run tests | `bbr test run` |
+| Confirm a finding | `bbr validate <finding-id>` |
+| Write report | `bbr report <finding-id> --format md` |
+
+Full guides: [installation](installation-windows.md) · [workflows](workflows.md) · [tooling](tooling.md) · [troubleshooting](troubleshooting.md).
