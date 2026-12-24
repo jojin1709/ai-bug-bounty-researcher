@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/jojin1709/ai-bug-bounty-researcher/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/jojin1709/ai-bug-bounty-researcher/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-green.svg">
-  <img alt="Node >= 22.18" src="https://img.shields.io/badge/Node-%3E%3D22.18-339933.svg">
+  <img alt="Node 22.18 or newer" src="https://img.shields.io/badge/Node-%3E%3D22.18-339933.svg">
   <img alt="OpenCode skill" src="https://img.shields.io/badge/OpenCode-Skill-7c3aed.svg">
 </p>
 
