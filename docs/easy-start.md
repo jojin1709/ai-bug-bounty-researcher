@@ -15,6 +15,13 @@ You do not need to learn every command first. Pick the easiest path for you:
 
 This runs the built-in local mock program only (`127.0.0.1`). It shows the full flow: discovery → inventory → IDOR/BFLA tests → validation → redacted report. Nothing leaves your machine.
 
+To browse the demo app UI yourself (it stays running until Ctrl+C):
+
+```bash
+npm run mock
+# then open the printed http://127.0.0.1:<port> URL
+```
+
 ## Option 2 — Use it inside OpenCode (recommended for real research)
 
 1. Install Node.js 22+ and OpenCode v2.

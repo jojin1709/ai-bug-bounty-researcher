@@ -18,6 +18,7 @@
     "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\" \"examples/**/*.ts\" \"scripts/**/*.ts\" \"*.json\"",
     "scan:secrets": "node scripts/scan-secrets.ts",
     "demo": "node examples/mock-program/run-demo.ts",
+    "mock": "node examples/mock-program/run-server.ts",
     "tools": "node src/cli.ts tools"
   },
   "devDependencies": {
